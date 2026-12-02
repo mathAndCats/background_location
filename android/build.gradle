@@ -2,14 +2,16 @@ group = 'com.almoullim.background_location'
 version = '1.0-SNAPSHOT'
 
 buildscript {
-    ext.kotlin_version = '2.1.0'
+    // Used only when this package is built on its own; inside an app, the
+    // app's AGP and Kotlin versions win.
+    ext.kotlin_version = '2.3.20'
     repositories {
         google()
         mavenCentral()
     }
 
     dependencies {
-        classpath 'com.android.tools.build:gradle:8.7.3'
+        classpath 'com.android.tools.build:gradle:8.13.0'
         classpath "org.jetbrains.kotlin:kotlin-gradle-plugin:$kotlin_version"
     }
 }
@@ -26,18 +28,15 @@ apply plugin: 'kotlin-android'
 
 android {
 
-    namespace "com.almoullim.background_location"
-    
-    compileSdkVersion 34
     namespace = 'com.almoullim.background_location'
 
-    compileOptions {
-        sourceCompatibility = JavaVersion.VERSION_11
-        targetCompatibility = JavaVersion.VERSION_11
-    }
+    // `compileSdk`, not the old `compileSdkVersion`, which AGP 9 removes.
+    compileSdk = 36
 
-    kotlinOptions {
-        jvmTarget = JavaVersion.VERSION_11
+    // 17, as the Sweep app and Flutter's template target.
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
     }
 
     sourceSets {
@@ -50,8 +49,17 @@ android {
         testInstrumentationRunner "android.support.test.runner.AndroidJUnitRunner"
     }
 
-    lintOptions {
-        disable 'InvalidPackage'
+    // `lint`, not the old `lintOptions`, which AGP 9 removes.
+    lint {
+        disable.add('InvalidPackage')
+    }
+}
+
+// The Kotlin target, matching Java's. `compilerOptions`, not the old
+// android { kotlinOptions } block, which KGP 2.x deprecated.
+kotlin {
+    compilerOptions {
+        jvmTarget = org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17
     }
 }
 
